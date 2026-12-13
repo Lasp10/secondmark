@@ -5,7 +5,9 @@ import pandas as pd
 
 
 def fund_level(pos: pd.DataFrame) -> pd.DataFrame:
-    """One row per (borrower, fund): principal-weighted mark across that fund's tranches."""
+    """One row per (borrower, tranche, fund): principal-weighted mark. Positions that fail
+    the units check are dropped, since their marks are not comparable."""
+    pos = pos[pos.unit_ok]
     pos = pos.assign(tranche=pos.instrument + ":" + pos.maturity_year.fillna(0).astype(int).astype(str))
     g = pos.groupby(["borrower", "instrument", "tranche", "manager", "fund", "cik"], dropna=True)
     out = g.agg(

@@ -137,6 +137,10 @@ def load_positions(soi_path: Path | str, period: str) -> pd.DataFrame:
     # Drop equity-like and bond lines; we want private loans.
     df = df[~df.ident.str.contains(NON_LOAN_RE)]
     df["mark"] = 100 * df.fv / df.principal
+    # Units check: cost is booked in USD like fair value. If cost/principal is far from par,
+    # principal is usually in a foreign currency (EUR, GBP, CAD...) and the mark is meaningless.
+    df["cost_ratio"] = df.cost / df.principal
+    df["unit_ok"] = df.cost_ratio.between(0.80, 1.05)
     df = df[(df.mark <= 130)]  # above 130 is almost always a units/scale error
     df["manager"] = df.fund.map(manager_of)
     df["pik"] = df.ident.str.contains(PIK_RE) | (df.pik_rate.fillna(0) > 0)

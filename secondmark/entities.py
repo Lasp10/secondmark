@@ -52,6 +52,7 @@ NOISE = set(
     affiliated portfolio type first second lien senior secured loan term delayed draw revolver
     united states industry interest rate reference spread maturity funded unfunded asset secured
     1st 2nd lien/senior securities software services health care technology financial
+    one stop one-stop unitranche bank revolving funded unfunded
     """.split()
 )
 
@@ -59,7 +60,7 @@ NOISE = set(
 def normalize(name: str) -> str:
     s = name.lower()
     s = re.sub(r"\(.*?\)", " ", s)  # drop (fka ...), (dba ...)
-    s = re.sub(rf"\b{SUFFIX.lower()}", " ", s)
+    s = re.sub(rf"(?<![a-z]){SUFFIX.lower()}(?![a-z])", " ", s)
     toks = [t.strip(".,'-&#") for t in WORD_RE.findall(s)]
     toks = [t for t in toks if t and t not in GENERIC]
     return " ".join(toks)
