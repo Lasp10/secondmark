@@ -176,6 +176,15 @@ def build(cik: int, period: str, month: str = "2026_11") -> str:
         f"- Other lenders can be wrong together. In Q1 2026, [SOLVE]({SOLVE}) found 91% of 801 BDC investments priced below their BDC mark. That is why the stress case exists.",
         "- Not advice to buy or sell any security.",
     ]
+    # Loan-by-loan backup so the client's analysts can check and re-run every number.
+    cols = ["example", "borrower", "instrument", "maturity_year", "principal", "fv", "mark", "peer_mark", "peer_n",
+            "change_pts", "pik", "new_pik", "watch", "value_stated", "value_peer", "value_stress", "url"]
+    bk = p.reindex(columns=cols).rename(columns={"example": "position_as_filed", "url": "filing"})
+    bk = bk.sort_values("fv", ascending=False)
+    with pd.ExcelWriter(OUT / "backup_latest.xlsx") as xw:
+        bk.to_excel(xw, sheet_name="loans", index=False)
+        pd.DataFrame({"assumption": list(vars(a)), "value": list(vars(a).values())}).to_excel(xw, sheet_name="assumptions", index=False)
+        review.to_excel(xw, sheet_name="match_review", index=False)
     blocks: list[str] = []
     for item in L:  # keep table rows together so markdown renders one table
         if item.startswith("|") and blocks and blocks[-1].startswith("|"):
@@ -201,6 +210,7 @@ def main() -> None:
     args = ap.parse_args()
     md = build(args.cik, args.period)
     (OUT / f"memo_{args.slug}.md").write_text(md)
+    (OUT / "backup_latest.xlsx").rename(OUT / f"backup_{args.slug}.xlsx")
     html = f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body>" + \
         markdown.markdown(md, extensions=["tables"]) + "</body></html>"
     hp = OUT / f"memo_{args.slug}.html"
