@@ -1,0 +1,12 @@
+borrower_key,verdict,note,reviewed
+physician partners,reject,"American Physician Partners (AllianceBernstein) is a different company from Physician Partners, LLC (Blue Owl)",2026-12-13
+debtco,reject,"Engage Debtco Limited and Skylark UK Debtco are different companies; key is a generic word",2026-12-13
+rushmore,reject,"Rushmore Intermediate II (health care) and Rushmore Investment III / Winland Foods (food) are different companies",2026-12-13
+store,reject,"Key 'store' is generic; only one manager holds The Shade Store",2026-12-13
+petvet care centers,accept,"Same borrower across 10 managers",2026-12-13
+kaseya,accept,"Same borrower; compare first lien with first lien only",2026-12-13
+acrisure,accept,"Same borrower across 7 managers",2026-12-13
+barracuda,accept,"Barracuda Parent, LLC at Blue Owl, Oaktree, Prospect",2026-12-13
+plasma,accept,"Plasma Buyer LLC (PathGroup) across 5 managers",2026-12-13
+mario,accept,"Mario Purchaser, LLC (Len the Plumber) at Blue Owl, Golub, Crescent",2026-12-13
+inovalon,accept,"Inovalon Holdings, Inc. at Blue Owl, Blackstone, Apollo",2026-12-13
