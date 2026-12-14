@@ -22,7 +22,11 @@ from flask import Flask, jsonify, request  # noqa: E402
 from config import CLIENTS, DEMO_AUTO_RELEASE_SECONDS, FIRM_NAME, REVIEWER  # noqa: E402
 from ops import gates, jobs, runner  # noqa: E402
 from ops.pack import write_excel  # noqa: E402
-from tools.registry import LEAD_TOOLS, REVIEWER_TOOLS, Toolbox  # noqa: E402
+import jsonschema  # noqa: E402
+
+from tools.registry import LEAD_TOOLS, REVIEWER_TOOLS, SCHEMAS, Toolbox  # noqa: E402
+
+INPUT_SCHEMAS = {t["name"]: t["input_schema"] for t in SCHEMAS}
 
 app = Flask(__name__)
 STATE: dict = {}
@@ -82,6 +86,11 @@ def call():
     allowed = LEAD_TOOLS if agent == "lead" else REVIEWER_TOOLS
     if name not in allowed:
         return jsonify(content=f"ERROR: {agent} does not have the tool {name}", error=True)
+    try:  # the API enforces tool schemas before a call; an outside operator gets the same check here
+        jsonschema.validate(inp, INPUT_SCHEMAS[name])
+    except jsonschema.ValidationError as e:
+        where = "/".join(str(p) for p in e.absolute_path) or "input"
+        return jsonify(content=f"ERROR: input does not match the {name} schema at {where}: {e.message}", error=True)
     jobs.event(jid, agent, "tool", {"name": name, "input": inp, "says": tb.describe(name, inp)})
     content, err = tb.call(name, inp)
     text = content if isinstance(content, str) else "[screenshot shown to the operator]"
