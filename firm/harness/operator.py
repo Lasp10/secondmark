@@ -24,9 +24,9 @@ from ops import gates, jobs, runner  # noqa: E402
 from ops.pack import write_excel  # noqa: E402
 import jsonschema  # noqa: E402
 
-from tools.registry import LEAD_TOOLS, REVIEWER_TOOLS, SCHEMAS, Toolbox  # noqa: E402
+from tools.registry import LEAD_TOOLS, REVIEWER_TOOLS, SCHEMAS, SUBMIT_PACK, SUBMIT_REVIEW, Toolbox  # noqa: E402
 
-INPUT_SCHEMAS = {t["name"]: t["input_schema"] for t in SCHEMAS}
+INPUT_SCHEMAS = {t["name"]: t["input_schema"] for t in [*SCHEMAS, SUBMIT_PACK, SUBMIT_REVIEW]}
 
 app = Flask(__name__)
 STATE: dict = {}

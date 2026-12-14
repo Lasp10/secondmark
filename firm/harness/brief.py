@@ -17,11 +17,11 @@ from ops import jobs
 from ops.pack import as_text
 from ops.receipts import Receipts
 from ops.runner import ROOT, load_profile, redacted
-from tools.registry import LEAD_TOOLS, REVIEWER_TOOLS, SCHEMAS
+from tools.registry import LEAD_TOOLS, REVIEWER_TOOLS, SCHEMAS, SUBMIT_PACK, SUBMIT_REVIEW
 
 
 def _schemas(names):
-    by = {s["name"]: s for s in SCHEMAS}
+    by = {s["name"]: s for s in [*SCHEMAS, SUBMIT_PACK, SUBMIT_REVIEW]}
     return json.dumps([by[n] for n in names if n in by], indent=1)
 
 
