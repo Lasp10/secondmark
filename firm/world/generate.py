@@ -136,16 +136,16 @@ def _trial_balance(gl: pd.DataFrame, net_debt_target: float) -> pd.DataFrame:
         ("1100", "Accounts receivable", 7_420_000.0, 0.0),
         ("1200", "Inventory", 1_180_000.0, 0.0),
         ("1500", "Property and equipment, net", 3_960_000.0, 0.0),
-        ("1700", "Goodwill and intangibles", 61_300_000.0, 0.0),
+        ("1700", "Goodwill and intangibles", 108_400_000.0, 0.0),
         ("2000", "Accounts payable", 0.0, 3_310_000.0),
         ("2100", "Accrued liabilities", 0.0, 2_240_000.0),
         ("2500", "Term loan", 0.0, term_loan),
         ("2600", "Revolver", 0.0, revolver),
-        ("3000", "Members' equity", 0.0, 24_000_000.0),
+        ("3900", "Retained earnings (prior years)", 0.0, 2_140_000.0),
     ], columns=["account", "account_name", "debit", "credit"])
     tb = pd.concat([bs, pl], ignore_index=True)
     plug = tb.debit.sum() - tb.credit.sum()
-    tb = pd.concat([tb, pd.DataFrame([("3900", "Retained earnings", max(-plug, 0.0), max(plug, 0.0))],
+    tb = pd.concat([tb, pd.DataFrame([("3000", "Members' equity", max(-plug, 0.0), max(plug, 0.0))],
                                      columns=tb.columns)], ignore_index=True)
     tb[["debit", "credit"]] = tb[["debit", "credit"]].round(2)
     return tb.sort_values("account").reset_index(drop=True)
@@ -163,7 +163,8 @@ def build() -> dict:
     ltm = g[g.month > "2025-11"]
     sign = np.where(ltm.account.str.startswith("4"), 1, -1)
     ebitda = float(((ltm.credit + ltm.debit) * sign)[ltm.account.str[:1].isin(["4", "5", "6"])].sum())
-    net_debt_target = ebitda * 1.10 * 4.42  # add-backs lift EBITDA about 10%
+    # LTM add-backs (780K) plus the duplicate legal entry the checks will reverse (85K)
+    net_debt_target = (ebitda + 780_000 + 85_000) * 4.44
 
     tb = _trial_balance(gl, net_debt_target)
     sys_dir = ROOT / "accounting_system"
