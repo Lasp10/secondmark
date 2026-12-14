@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block where %}Client desk &middot; {{ profile.company }}{% endblock %}
+{% block right %}Reviewed by licensed CPAs{% endblock %}
+{% block body %}<div style="max-width:760px;margin:0 auto;height:calc(100vh - 57px);background:var(--paper);border-left:1px solid var(--line);border-right:1px solid var(--line)" id=chat></div>
+<script src="/static/firm.js"></script><script>Chat(document.getElementById('chat'), '{{ client }}');</script>{% endblock %}

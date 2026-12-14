@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block where %}Operations{% endblock %}
+{% block body %}<div class=wrap>
+{% if not key %}<div class=card style="border-color:var(--flag)"><b>No model credential found.</b> The agents need an
+Anthropic API key in this environment before a job can run.</div>{% endif %}
+<h2>Clients</h2>
+{% for c in clients %}<div class=card><b>{{ c.company }}</b> <span class=muted>owned by {{ c.sponsor }}</span><br>
+<a href="/demo/{{ c.slug }}">Demo view</a> &middot; <a href="/desk/{{ c.slug }}">Client desk</a></div>{% endfor %}
+<h2>Recent jobs</h2><table class=t><tr><th>Job</th><th>Client</th><th>Status</th><th>Spend</th><th></th></tr>
+{% for j in jobs %}<tr><td class=mono>{{ j.id }}</td><td>{{ j.client }}</td><td>{{ j.status }}</td><td>${{ '%.2f'|format(j.cost) }}</td>
+<td><a href="/ops/{{ j.id }}">ops</a>{% if j.status in ('awaiting_cpa','delivered','returned_by_cpa') %} &middot; <a href="/review/{{ j.id }}">review</a>{% endif %}</td></tr>{% endfor %}
+</table></div>{% endblock %}

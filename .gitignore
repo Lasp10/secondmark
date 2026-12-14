@@ -5,3 +5,6 @@ __pycache__/
 outputs/*.parquet
 firm/data/
 firm/jobs/
+firm/world/out/
+firm/clients/*/memory.json
+firm/evals/last_run.json

@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% block where %}CPA review &middot; job {{ job.id }}{% endblock %}
+{% block right %}Reviewer: {{ reviewer }}{% endblock %}
+{% block body %}<div class=wrap>
+<div class=card style="display:flex;align-items:center;gap:16px">
+  <div style="flex:1"><h2 style="margin:0">{{ pack.title }}</h2>
+  <div class="small muted">Status: {{ job.status.replace('_',' ') }} &middot; model spend ${{ '%.2f'|format(job.cost) }}
+  &middot; <a href="/ops/{{ job.id }}">full trace</a> &middot; <a href="/jobs/{{ job.id }}/out/draft_pack.xlsx">draft Excel</a></div></div>
+  {% if job.status == 'awaiting_cpa' %}
+  <input id=note placeholder="Note for the file (optional)" style="width:280px;padding:8px;border:1px solid var(--line)">
+  <button class="btn ghost" onclick="act('return')">Return</button><button class=btn onclick="act('approve')">Approve and deliver</button>
+  {% elif job.status == 'delivered' %}<span class="pill pass">Approved by {{ job.signoff.by }}</span>
+  <a class=btn href="/jobs/{{ job.id }}/out/{{ job.deliverable }}">Download signed pack</a>{% endif %}
+</div>
+
+<div class=tiles>{% for s in pack.summary %}<div class=tile><b><a class=rc data-r="{{ s.r }}">{{ cell(s) }}</a></b><span>{{ s.label }}</span></div>{% endfor %}</div>
+
+<h3>Issues the associate raised</h3>
+{% for i in pack.issues %}<div class=card><span class="pill {{ i.severity }}">{{ i.severity }}</span> <b>{{ prose(i.title)|safe }}</b>
+<p>{{ prose(i.detail)|safe }}</p><p class=small><b>Proposed handling:</b> {{ prose(i.proposed_handling)|safe }}</p>
+<div class=small>{% for r in i.receipts or [] %}<a class=rc data-r="{{ r }}">{{ r }}</a> {% endfor %}</div></div>{% endfor %}
+
+{% if review %}<h3>Independent review <span class="pill {{ 'pass' if review.verdict == 'ready_for_cpa' else 'flag' }}">{{ review.verdict.replace('_',' ') }}</span></h3>
+{% for f in review.findings %}<div class=card><span class="pill {{ f.severity }}">{{ f.severity }}</span> <b>{{ prose(f.title)|safe }}</b>
+<p>{{ prose(f.detail)|safe }}</p><div class=small>{% for r in f.receipts or [] %}<a class=rc data-r="{{ r }}">{{ r }}</a> {% endfor %}</div></div>
+{% else %}<p class=muted>No findings.</p>{% endfor %}{% endif %}
+
+<h3>Required checks</h3><div class=card><table class=t>
+{% for c in pack.checks %}<tr><td style="width:250px">{{ c.check_id.replace('_',' ') }}</td><td><span class="pill {{ c.status }}">{{ c.status }}</span></td>
+<td>{{ prose(c.detail)|safe }}</td><td class=small>{% for r in c.receipts or [] %}<a class=rc data-r="{{ r }}">{{ r }}</a> {% endfor %}</td></tr>{% endfor %}</table></div>
+
+<h3>Commentary</h3><div class=card>{% for c in pack.commentary %}<p>{{ prose(c)|safe }}</p>{% endfor %}</div>
+
+{% for t in pack.tables %}<h3>{{ t.title }}</h3><div class=card><table class=t><tr>{% for c in t.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+{% for row in t.rows %}<tr>{% for c in row %}{% if c is mapping %}<td class=n><a class=rc data-r="{{ c.r }}">{{ cell(c) }}</a></td>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}</tr>{% endfor %}
+</table>{% if t.note %}<p class="small muted">{{ t.note }}</p>{% endif %}</div>{% endfor %}
+
+<h3>Account mapping (pending your approval)</h3><div class=card><table class=t>
+{% for a, l in mapping.items() %}<tr><td class=mono>{{ a }}</td><td>{{ l.replace('_',' ') }}</td></tr>{% endfor %}</table></div>
+
+{% if outbox %}<h3>Emails sent on the client's behalf</h3>{% for d in outbox %}<div class=card><div class=small>To {{ d.to }} &middot; {{ d.status }}{% if d.released_by %} &middot; released by {{ d.released_by }}{% endif %}</div>
+<b>{{ d.subject }}</b><div class=small style="white-space:pre-wrap">{{ d.body }}</div></div>{% endfor %}{% endif %}
+
+<h3>Click replay ({{ screens|length }} screens)</h3><div class=shots>{% for s in screens %}<a href="/jobs/{{ job.id }}/screens/{{ s }}" target=_blank>
+<img loading=lazy src="/jobs/{{ job.id }}/screens/{{ s }}"></a>{% endfor %}</div>
+</div>
+<div class=drawer id=drawer></div>
+<script src="/static/firm.js"></script><script>
+function act(kind) { post(`/api/job/{{ job.id }}/${kind}`, { note: document.getElementById('note').value }).then(() => location.reload()); }
+const drawer = document.getElementById('drawer');
+const fmtv = (v) => typeof v === 'number' ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : esc(v);
+document.addEventListener('click', async (e) => {
+  const a = e.target.closest('a.rc');
+  if (!a) { if (!e.target.closest('#drawer')) drawer.style.display = 'none'; return; }
+  const chain = await J(`/api/job/{{ job.id }}/receipt/${a.dataset.r}`);
+  drawer.innerHTML = `<button class="btn ghost" style="float:right" onclick="drawer.style.display='none'">Close</button><h2>Where this number comes from</h2>` +
+    chain.map((n) => `<div class=card style="margin-left:${n.depth * 18}px"><div class=small>${n.id} &middot; ${esc(n.method)}</div>
+      <b>${esc(n.label)}</b>: ${fmtv(n.value)}
+      ${n.sources.map((s) => `<div class=small style="margin-top:6px">${esc(s.file)} &middot; ${esc(s.filter)} &middot; ${s.count ?? ''} rows</div>
+        ${s.preview && s.preview.length ? `<div style="overflow:auto;max-height:260px"><table class=t>
+          <tr>${Object.keys(s.preview[0]).map((k) => `<th>${esc(k)}</th>`).join('')}</tr>
+          ${s.preview.map((r) => `<tr>${Object.values(r).map((v) => `<td class=small>${fmtv(v)}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}`).join('')}</div>`).join('');
+  drawer.style.display = 'block';
+});
+</script>{% endblock %}

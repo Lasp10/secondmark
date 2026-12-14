@@ -1,0 +1,47 @@
+company: Ridgeline Climate Services
+sponsor: Harbor Peak Capital
+lender: Cedar Ridge Credit Partners
+note: 'Onboarding profile: what the client gave us on day one. Logins are read-only and fake (demo world).'
+systems:
+- name: Accounting system
+  product: Ledgerline
+  url: http://127.0.0.1:5071
+  username: ops.readonly
+  password: ll-demo-2026
+  access: read-only
+- name: Client inbox (our mailbox for this client)
+  product: Mailroom
+  url: http://127.0.0.1:5073
+  username: ridgeline@desk.northpass.example
+  password: mail-demo
+  note: Client staff, the bank and counsel send files here.
+contacts:
+- name: Elaine Porter
+  role: CFO
+  email: eporter@ridgeline.example
+- name: Tom Ashby
+  role: Operating Partner, Harbor Peak Capital
+  email: tashby@ridgeline.example
+- name: Marcus Lee
+  role: Branch Controller, Denver
+  email: mlee@ridgeline.example
+- name: Priya Raman
+  role: Branch Controller, Boulder
+  email: praman@ridgeline.example
+- name: Dana Whitfield
+  role: Branch Controller, Colorado Springs
+  email: dwhitfield@ridgeline.example
+standing_deliverables:
+  monthly_sponsor_pack:
+    audience:
+    - sponsor
+    - lender
+    contents:
+    - P&L for the month vs budget and prior month, total and by location
+    - Year-to-date P&L vs budget
+    - LTM EBITDA bridge from books to covenant EBITDA
+    - Financial covenant calculations with headroom
+    - Location KPIs
+    - Cash reconciliation (bank to books)
+    - Issues found and how they were handled
+    - Short commentary for the sponsor

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block where %}{{ profile.company }} &middot; owned by {{ profile.sponsor }}{% endblock %}
+{% block right %}<a href="#" onclick="if(confirm('Reset this demo with a fresh company?'))post('/api/reset/{{ client }}',{seed:Math.floor(Math.random()*1000)}).then(()=>location.reload());return false">Reset</a>{% endblock %}
+{% block body %}<div class=split>
+  <div class=pane style="background:var(--bg)"><div class="small muted" style="padding:10px 18px;border-bottom:1px solid var(--line)">WHAT THE CLIENT SEES</div>
+    <div id=chat style="height:calc(100% - 38px)"></div></div>
+  <div style="min-width:0"><div class="small muted" style="padding:10px 18px;border-bottom:1px solid var(--line);background:var(--paper)">INSIDE THE FIRM</div>
+    <div id=ops style="height:calc(100% - 38px)"><div class="wrap muted">Waiting for a request.</div></div></div>
+</div>
+<script src="/static/firm.js"></script><script>
+let timer = null;
+Chat(document.getElementById('chat'), '{{ client }}', (jid) => { if (timer) clearInterval(timer); timer = Ops(document.getElementById('ops'), jid); });
+</script>{% endblock %}

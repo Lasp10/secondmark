@@ -53,51 +53,33 @@ Client (email, Slack, portal)
 
 ```
 firm/
-  ARCHITECTURE.md
-  clients/
-    ridgeline/profile.yaml    what a client hands us on day one: system URLs, read-only logins,
-                              contacts, deliverable spec. The only client-specific input.
-  harness/
-    loop.py                   agent loop: model, tool calls, results, repeat; budgets and stop rules
-    models.py                 model adapter. Claude today. One file to swap providers
-    trace.py                  append-only log of every model call, tool call, screenshot, file hash
-    policy.py                 guardrails enforced in code: read-only, allowed hosts, no sends, spend cap
-  tools/
-    browser.py                open, look (page snapshot + screenshot), click, type, select, download.
-                              The agent picks every action. No scripted paths, no stored selectors
-    files.py                  list and read CSV, XLSX, PDF in the job workspace
-    finance.py                calculators the agent calls with inputs it chose: P&L rollup, LTM,
-                              covenant ratio, bank rec, duplicate scan
-    sandbox.py                run pandas code for one-off questions; logged and shown to the CPA
-    drafts.py                 draft emails into an outbox; a human releases them
-    memory.py                 per-client notes the agent writes and the CPA approves: account map,
-                              contacts, covenant definitions, prior adjustments
-  agents/
-    desk.md                   instructions for the desk
-    lead.md                   instructions for the lead agent
-    reviewer.md               instructions for the reviewer agent
-  ops/
-    jobs.py                   job ticket and states
-    gates.py                  the hard checks a pack must pass before a human sees it
-    receipts.py               links every figure to the source rows behind it
-    pack.py                   writes the Excel pack from the lead agent's structured result
-  web/
-    desk view                 the client's side: ask, get status, receive the pack
-    ops view                  live trace: what the agent is looking at and doing, step by step
-    review console            the CPA's screen: flags, receipts, replay, approve or return
-  world/                      FAKE clients for demos and tests. The agent never imports this
-    generate.py               builds companies from a seed and plants problems at random
-    ledgerline/               mock accounting system #1
-    booksmith/                mock accounting system #2, different layout and flow
-    mail/                     mock mailbox: branch KPI emails with attachments, one arrives late
-    docs/                     credit agreements as documents, with covenant definitions in prose
-  evals/
-    run.py                    runs the agent on fresh worlds; scores whether it caught each planted
-                              problem and whether its numbers match the generator's answer key
+  clients/<name>/profile.yaml   what a client hands us on day one: system URLs, read-only logins, contacts,
+                                standing deliverables. The only client-specific input
+  agents/desk.md, lead.md, reviewer.md
+                                instructions. Agents are instructions plus a tool set on one harness
+  harness/loop.py               the agent loop: model picks a tool, we run it, repeat; spend and step caps
+  harness/models.py             model adapter. The only file that knows the provider
+  tools/browser.py + browser_server.js
+                                the agent sees numbered page elements and text, picks every action.
+                                Logins are filled from the vault; the model never sees secrets.
+                                Only the client's own hosts are reachable. Every action is screenshotted
+  tools/finance.py              calculators the agent calls with inputs it chose: ledger load (agent maps the
+                                columns), account mapping, P&L, account totals, duplicate scan, cite (read a
+                                number from a file), covenant test. Each returns receipts
+  tools/files.py                read PDFs, spreadsheets, CSVs; scratch Python with no network
+  tools/comms.py                email drafts that a person releases; client memory pending CPA approval
+  tools/registry.py             every tool's schema and handler; which agent gets which tools
+  ops/receipts.py               the receipt store: every number, its method, its inputs, its source rows
+  ops/gates.py                  the hard rules a pack must pass (no typed numbers, required checks, receipts)
+  ops/runner.py                 lead agent, gates, reviewer agent, CPA. The only fixed flow, fixed on purpose
+  ops/desk.py                   the client desk: takes requests and reports status, never numbers
+  ops/pack.py                   renders the pack and writes the Excel deliverable with a receipts sheet
+  web/                          demo split screen, client desk, live ops floor, CPA review console
+  world/                        two fake companies on two different accounting systems plus a mailbox,
+                                problems planted at random by seed, and an answer key
+  tests/test_tools.py           tools and calculators against the answer key, no model
+  evals/run.py                  the real agent on fresh companies, graded against the answer key
 ```
-
-Agents are instructions plus a tool set, all running on one harness. Adding a new kind of work
-means writing new instructions and maybe one calculator. It never means writing a new pipeline.
 
 ## Browser approach
 

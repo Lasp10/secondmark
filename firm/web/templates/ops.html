@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block where %}Ops &middot; job {{ job.id }}{% endblock %}
+{% block body %}<div style="height:calc(100vh - 57px)" id=ops></div>
+<script src="/static/firm.js"></script><script>Ops(document.getElementById('ops'), '{{ job.id }}');</script>{% endblock %}

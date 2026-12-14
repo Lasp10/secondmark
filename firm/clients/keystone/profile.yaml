@@ -1,0 +1,50 @@
+company: Keystone Dental Partners
+sponsor: Larkspur Equity
+lender: Bluewater Capital
+note: 'Onboarding profile: what the client gave us on day one. Logins are read-only and fake (demo world).'
+systems:
+- name: Accounting system
+  product: Booksmith
+  url: http://127.0.0.1:5072
+  username: finance-ops@northpass.example
+  password: 418-227
+  access: read-only
+- name: Client inbox (our mailbox for this client)
+  product: Mailroom
+  url: http://127.0.0.1:5073
+  username: keystone@desk.northpass.example
+  password: mail-demo
+  note: Client staff, the bank and counsel send files here.
+contacts:
+- name: Victor Lin
+  role: VP Finance
+  email: vlin@keystone.example
+- name: Hannah Cole
+  role: Principal, Larkspur Equity
+  email: hcole@keystone.example
+- name: Rosa Delgado
+  role: Practice Manager, Lancaster
+  email: rdelgado@keystone.example
+- name: Ben Okafor
+  role: Practice Manager, York
+  email: bokafor@keystone.example
+- name: Claire Novak
+  role: Practice Manager, Harrisburg
+  email: cnovak@keystone.example
+- name: Jamal Hughes
+  role: Practice Manager, Reading
+  email: jhughes@keystone.example
+standing_deliverables:
+  monthly_sponsor_pack:
+    audience:
+    - sponsor
+    - lender
+    contents:
+    - P&L for the month vs budget and prior month, total and by location
+    - Year-to-date P&L vs budget
+    - LTM EBITDA bridge from books to covenant EBITDA
+    - Financial covenant calculations with headroom
+    - Location KPIs
+    - Cash reconciliation (bank to books)
+    - Issues found and how they were handled
+    - Short commentary for the sponsor
