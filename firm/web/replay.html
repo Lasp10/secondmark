@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent run replay</title>
+<meta name="claude:search" content="A step-by-step replay of an AI finance agent preparing a monthly sponsor and lender pack for a fictional company. Viewers play, pause and scrub through each action the agent took, with the screen it saw beside a running log of its reasoning and steps. Looks like an engineering datasheet: cobalt title strip, large screenshot, dense step log and a timeline scrubber.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--zone:light-dark(#eef2ff,#121831);--ink:light-dark(#0b0f1a,#e8ecf8);
+--muted:light-dark(#4a5470,#9aa6c4);--line:light-dark(#d7def5,#222b4a);--cobalt:#1240e0;--warn:light-dark(#9a5b00,#f0b15a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600}
+header{background:var(--cobalt);color:#fff;padding:18px clamp(16px,3vw,32px)}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;padding:14px clamp(16px,3vw,32px);background:var(--zone);border-bottom:1px solid var(--line)}
+.stats div{font-size:13px;color:var(--muted)}.stats b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--ink);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto}
+.stage{padding:18px clamp(16px,3vw,32px)}
+.frame{border:1px solid var(--line);background:#fff;aspect-ratio:1200/760;display:grid;place-items:center;overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:contain;display:block}
+.url{font:13px ui-monospace,Menlo,monospace;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.now{margin-top:14px;padding:14px 16px;background:var(--zone);border-left:4px solid var(--cobalt)}
+.now .who{font-size:13px;color:var(--muted)}.now .txt{font-size:17px;white-space:pre-wrap}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border:1px solid var(--cobalt);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--cobalt);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+input[type=range]{flex:1 1 240px;accent-color:var(--cobalt);min-height:44px}
+.pos{font-size:13px;color:var(--muted);min-width:90px}
+aside{border-left:1px solid var(--line);height:calc(100vh - 40px);position:sticky;top:0;overflow:auto;padding:12px 16px}
+aside h2{font-size:17px;margin:4px 0 8px}
+.step{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 6px;min-height:0;font-size:14px;color:var(--ink)}
+.step .who{font-size:12px;color:var(--muted)}.step.thinking{color:var(--muted);font-style:italic}
+.step.progress,.step.stage{font-weight:600;color:var(--cobalt)}.step.error{color:var(--bad)}
+.step.on{background:var(--zone);box-shadow:inset 4px 0 0 var(--cobalt)}
+.step .txt{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+footer{padding:16px clamp(16px,3vw,32px);font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;max-height:70vh;border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header><h1>Watch the agent build a lender pack</h1>
+<p id="sub">Loading the run...</p></header>
+<div class="stats" id="stats"></div>
+<main>
+  <section class="stage">
+    <div class="frame"><img id="shot" alt="What the agent saw at this step"></div>
+    <div class="url" id="url"></div>
+    <div class="now"><div class="who" id="who"></div><div class="txt" id="txt"></div></div>
+    <div class="controls">
+      <button class="primary" id="play">Play</button>
+      <button id="prev" aria-label="Previous step">Back</button>
+      <button id="next" aria-label="Next step">Next</button>
+      <select id="speed" aria-label="Speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option><option value="8">8x</option></select>
+      <input type="range" id="scrub" min="0" value="0" aria-label="Timeline">
+      <span class="pos" id="pos"></span>
+    </div>
+  </section>
+  <aside><h2>Every step</h2><div id="log"></div></aside>
+</main>
+<footer id="foot">The company, its systems, its people and its numbers are fictional.</footer>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let data = null, i = 0, timer = null;
+
+  function show(n) {
+    if (!data || !data.steps.length) return;
+    i = Math.max(0, Math.min(n, data.steps.length - 1));
+    const s = data.steps[i];
+    if (s.screen) { $('shot').src = s.screen.src; $('url').textContent = s.screen.url; }
+    $('who').textContent = s.agent; $('txt').textContent = s.text;
+    $('scrub').value = i; $('pos').textContent = `Step ${i + 1} of ${data.steps.length}`;
+    document.querySelectorAll('.step.on').forEach((e) => e.classList.remove('on'));
+    const el = document.querySelector(`.step[data-i="${i}"]`);
+    if (el) { el.classList.add('on'); el.scrollIntoView({ block: 'nearest' }); }
+  }
+  function stop() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
+  function play() {
+    if (timer) return stop();
+    if (i >= data.steps.length - 1) show(0);
+    $('play').textContent = 'Pause';
+    timer = setInterval(() => { if (i >= data.steps.length - 1) return stop(); show(i + 1); }, 1600 / Number($('speed').value));
+  }
+  function render(d) {
+    data = d;
+    const st = { working: 'Working', independent_review: 'In independent review', awaiting_cpa: 'Waiting for CPA sign-off', delivered: 'Delivered' };
+    $('sub').textContent = `${d.firm} · fictional client ${d.client} · ` + (d.mode === 'operator'
+      ? 'agent decisions made live by Claude in a Claude Code session, through the firm\'s own tools'
+      : 'autonomous run');
+    const screens = new Set(d.steps.filter((s) => s.screen).map((s) => s.screen.src)).size;
+    const stats = [[st[d.status] || d.status, 'Status'], [d.steps.length, 'Steps'], [screens, 'Screens captured'],
+                   [d.receipts, 'Numbers with receipts'], [d.exported, 'Last updated']];
+    $('stats').innerHTML = stats.map(([v, l]) => `<div><b>${esc(v)}</b>${esc(l)}</div>`).join('');
+    $('log').innerHTML = d.steps.map((s, k) => `<button class="step ${esc(s.kind)}" data-i="${k}"><div class="who">${esc(s.agent)}</div><div class="txt">${esc(s.text)}</div></button>`).join('');
+    $('scrub').max = Math.max(0, d.steps.length - 1);
+    show(i || 0);
+  }
+  $('play').onclick = play;
+  $('prev').onclick = () => { stop(); show(i - 1); };
+  $('next').onclick = () => { stop(); show(i + 1); };
+  $('scrub').oninput = (e) => { stop(); show(Number(e.target.value)); };
+  $('log').onclick = (e) => { const b = e.target.closest('.step'); if (b) { stop(); show(Number(b.dataset.i)); } };
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowRight') { stop(); show(i + 1); }
+    if (e.key === 'ArrowLeft') { stop(); show(i - 1); }
+    if (e.key === ' ') { e.preventDefault(); play(); }
+  });
+  fetch('replay.json').then((r) => r.json()).then(render).catch(() => { $('sub').textContent = 'Could not load the run.'; });
+}
+</script>
+</body></html>

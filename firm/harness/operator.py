@@ -60,6 +60,20 @@ def start():
     return jsonify(jid=jid, profile=runner.redacted(profile))
 
 
+@app.post("/attach")
+def attach():
+    """Resume an existing job after a restart. Files, ledger, receipts and outbox persist; the browser
+    starts a fresh session, so the agent signs in again."""
+    jid = request.get_json(force=True)["jid"]
+    job = jobs.load(jid)
+    profile = runner.load_profile(job["client"])
+    tb = Toolbox(jobs.job_dir(jid), profile, CLIENTS / job["client"], job["client"], _emitter(jid), gates.check,
+                 DEMO_AUTO_RELEASE_SECONDS)
+    STATE.update(jid=jid, tb=tb, client=job["client"], profile=profile)
+    jobs.event(jid, "system", "stage", "Operator session reattached. Browser session restarted.")
+    return jsonify(jid=jid, status=job["status"])
+
+
 @app.post("/call")
 def call():
     a = request.get_json(force=True)

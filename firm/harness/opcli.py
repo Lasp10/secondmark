@@ -12,7 +12,7 @@ import requests
 
 BASE = "http://127.0.0.1:8070"
 
-if __name__ == "__main__":
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
     ap.add_argument("payload", nargs="?", default="{}")
@@ -27,3 +27,10 @@ if __name__ == "__main__":
         r = requests.post(f"{BASE}/call", json={"name": a.name, "input": json.loads(a.payload), "agent": a.agent},
                           timeout=300).json()
         print(("ERROR " if r["error"] else "") + r["content"][: a.max])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except requests.ConnectionError:
+        raise SystemExit("operator server is not running (python -m harness.operator)")

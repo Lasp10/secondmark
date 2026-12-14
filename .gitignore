@@ -8,3 +8,4 @@ firm/jobs/
 firm/world/out/
 firm/clients/*/memory.json
 firm/evals/last_run.json
+firm/replays/

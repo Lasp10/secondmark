@@ -41,7 +41,10 @@ class Browser:
             return reply
 
     def label(self, ref: str) -> str:
-        return self.last_elements.get(ref, ref)
+        """Role and visible name only, e.g. 'button "Sign in"'."""
+        full = self.last_elements.get(ref, ref)
+        parts = full.split('"')
+        return f'{parts[0]}"{parts[1]}"' if len(parts) > 2 else full
 
     # ---- actions the agent can take ----
     def goto(self, url: str) -> dict:
